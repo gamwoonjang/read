@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 독서기록장</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#d97706" />
+  <meta name="description" content="읽은 책을 기록하고 나만의 책장을 채우는 독서 기록 앱" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="독서기록장" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            book: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <link
+    rel="stylesheet"
+    crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+  />
+  <style>
+    .star-radio:checked + .star-label {
+      color: #f59e0b;
+      transform: scale(1.15);
+    }
+    .star-label {
+      transition: color 0.15s, transform 0.15s;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-amber-50 via-white to-orange-50 font-sans text-slate-800 antialiased">
+  <div class="mx-auto max-w-2xl px-4 py-10 sm:py-14">
+    <!-- 헤더 -->
+    <header class="mb-10 text-center">
+      <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-1.5 text-sm font-medium text-amber-800">
+        <span>📚</span>
+        <span>읽은 책을 기록해 보세요</span>
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        나의 독서기록장
+      </h1>
+      <p class="mt-3 text-sm text-slate-500">
+        읽은 책의 감상을 남기고 나만의 책장을 채워 보세요
+      </p>
+      <p id="status-msg" class="mt-2 hidden text-sm font-medium"></p>
+      <p id="error-banner" class="mx-auto mt-3 hidden max-w-md rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"></p>
+    </header>
+
+    <!-- 입력 폼 -->
+    <form
+      id="book-form"
+      class="mb-10 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xl shadow-amber-100/40 sm:p-8"
+    >
+      <div class="space-y-5">
+        <div>
+          <label for="title" class="mb-2 block text-sm font-semibold text-slate-700">제목</label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            required
+            placeholder="책 제목을 입력하세요"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-800 placeholder-slate-400 transition focus:border-amber-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+          />
+        </div>
+
+        <div>
+          <label for="author" class="mb-2 block text-sm font-semibold text-slate-700">저자</label>
+          <input
+            type="text"
+            id="author"
+            name="author"
+            required
+            placeholder="저자 이름"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-800 placeholder-slate-400 transition focus:border-amber-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+          />
+        </div>
+
+        <div>
+          <p class="mb-3 text-sm font-semibold text-slate-700">별점</p>
+          <div id="star-group" class="flex gap-2" role="radiogroup" aria-label="별점 선택">
+            <label class="cursor-pointer">
+              <input type="radio" name="rating" value="1" class="star-radio sr-only" />
+              <span class="star-label text-2xl text-slate-300 hover:text-amber-300">★</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="rating" value="2" class="star-radio sr-only" />
+              <span class="star-label text-2xl text-slate-300 hover:text-amber-300">★</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="rating" value="3" class="star-radio sr-only" />
+              <span class="star-label text-2xl text-slate-300 hover:text-amber-300">★</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="rating" value="4" class="star-radio sr-only" />
+              <span class="star-label text-2xl text-slate-300 hover:text-amber-300">★</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="rating" value="5" class="star-radio sr-only" />
+              <span class="star-label text-2xl text-slate-300 hover:text-amber-300">★</span>
+            </label>
+          </div>
+          <p class="mt-1 text-xs text-slate-400">1점(★) ~ 5점(★★★★★)</p>
+        </div>
+
+        <div>
+          <label for="review" class="mb-2 block text-sm font-semibold text-slate-700">한줄평</label>
+          <textarea
+            id="review"
+            name="review"
+            rows="3"
+            placeholder="이 책에 대한 감상을 자유롭게 적어 주세요"
+            class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm leading-relaxed text-slate-800 placeholder-slate-400 transition focus:border-amber-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          id="submit-btn"
+          class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 py-3.5 text-base font-semibold text-white shadow-lg shadow-amber-500/30 transition hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          📖 기록하기
+        </button>
+      </div>
+    </form>
+
+    <!-- 책장 -->
+    <section>
+      <div class="mb-5 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">📚 내 책장</h2>
+        <span id="book-count" class="text-xs text-slate-400">0권</span>
+      </div>
+
+      <div id="shelf-empty" class="rounded-2xl border border-dashed border-slate-200 bg-white/50 py-14 text-center">
+        <p class="text-4xl mb-3">📕</p>
+        <p class="text-sm text-slate-500">
+          아직 기록된 책이 없어요.<br />
+          위 폼에서 첫 번째 책을 기록해 보세요.
+        </p>
+      </div>
+
+      <div id="shelf-loading" class="hidden py-10 text-center text-sm text-slate-400">
+        <div class="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-amber-200 border-t-amber-500"></div>
+        책장을 불러오는 중...
+      </div>
+
+      <div id="shelf" class="hidden grid gap-4 sm:grid-cols-2"></div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
+  <script>
+    const SUPABASE_URL = 'https://tihxlzvpqggodzvswray.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_h8GfzCKDcDvsaYgWOG16WQ_2n82Ike6';
+
+    let supabase = null;
+
+    const form = document.getElementById('book-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const statusMsg = document.getElementById('status-msg');
+    const errorBanner = document.getElementById('error-banner');
+    const shelf = document.getElementById('shelf');
+    const shelfEmpty = document.getElementById('shelf-empty');
+    const shelfLoading = document.getElementById('shelf-loading');
+    const bookCount = document.getElementById('book-count');
+    const starGroup = document.getElementById('star-group');
+
+    let books = [];
+
+    function initSupabase() {
+      try {
+        if (!window.supabase?.createClient) {
+          throw new Error('Supabase 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+        }
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      } catch (err) {
+        showErrorBanner(err.message);
+        submitBtn.disabled = true;
+      }
+    }
+
+    function showErrorBanner(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.classList.remove('hidden');
+    }
+
+    function hideErrorBanner() {
+      errorBanner.classList.add('hidden');
+    }
+
+    function showStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.className = `mt-2 text-sm font-medium ${isError ? 'text-red-500' : 'text-emerald-600'}`;
+      statusMsg.classList.remove('hidden');
+      if (!isError) {
+        setTimeout(() => statusMsg.classList.add('hidden'), 3000);
+      }
+    }
+
+    async function fetchBooks() {
+      if (!supabase) return;
+
+      shelfLoading.classList.remove('hidden');
+      shelfEmpty.classList.add('hidden');
+      shelf.classList.add('hidden');
+
+      const { data, error } = await supabase
+        .from('books')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      shelfLoading.classList.add('hidden');
+
+      if (error) {
+        showErrorBanner(`데이터 불러오기 실패: ${error.message}`);
+        showStatus(`불러오기 실패: ${error.message}`, true);
+        books = [];
+        renderShelf();
+        return;
+      }
+
+      hideErrorBanner();
+      statusMsg.classList.add('hidden');
+      books = data || [];
+      renderShelf();
+    }
+
+    async function saveBook({ title, author, rating, comment }) {
+      if (!supabase) throw new Error('Supabase 연결이 되지 않았어요.');
+
+      const { error } = await supabase.from('books').insert({
+        title,
+        author,
+        rating,
+        comment: comment || null,
+      });
+
+      if (error) throw error;
+    }
+
+    async function deleteBook(id) {
+      const { error } = await supabase.from('books').delete().eq('id', id);
+      if (error) throw error;
+    }
+
+    function renderStars(rating) {
+      return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderShelf() {
+      bookCount.textContent = `${books.length}권`;
+      const hasBooks = books.length > 0;
+      shelfEmpty.classList.toggle('hidden', hasBooks);
+      shelf.classList.toggle('hidden', !hasBooks);
+
+      if (!hasBooks) {
+        shelf.innerHTML = '';
+        return;
+      }
+
+      shelf.innerHTML = books.map((book) => `
+        <article class="flex flex-col rounded-2xl border border-amber-100 bg-white p-5 shadow-sm transition hover:shadow-md hover:border-amber-200">
+          <div class="mb-3 flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <h3 class="truncate font-bold text-slate-900">${escapeHtml(book.title)}</h3>
+              <p class="mt-0.5 text-sm text-slate-500">${escapeHtml(book.author)}</p>
+            </div>
+            <button
+              type="button"
+              data-id="${book.id}"
+              class="delete-btn shrink-0 rounded-lg p-1 text-slate-300 hover:bg-red-50 hover:text-red-500"
+              title="삭제"
+            >✕</button>
+          </div>
+          <p class="mb-3 text-lg tracking-widest text-amber-500" aria-label="${book.rating}점">${renderStars(book.rating)}</p>
+          ${book.comment
+            ? `<p class="flex-1 text-sm leading-relaxed text-slate-600">"${escapeHtml(book.comment)}"</p>`
+            : '<p class="text-sm italic text-slate-300">한줄평 없음</p>'}
+          <p class="mt-3 text-xs text-slate-300">${formatDate(book.created_at)}</p>
+        </article>
+      `).join('');
+
+      shelf.querySelectorAll('.delete-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await deleteBook(Number(btn.dataset.id));
+            showStatus('책 기록이 삭제되었어요.');
+            await fetchBooks();
+          } catch (err) {
+            showStatus(`삭제 실패: ${err.message}`, true);
+          }
+        });
+      });
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleDateString('ko-KR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      });
+    }
+
+    function highlightStarsUpTo(value) {
+      const labels = starGroup.querySelectorAll('.star-label');
+      labels.forEach((label, i) => {
+        label.style.color = i < value ? '#f59e0b' : '';
+      });
+    }
+
+    starGroup.querySelectorAll('label').forEach((label, index) => {
+      label.addEventListener('mouseenter', () => highlightStarsUpTo(index + 1));
+      label.addEventListener('click', () => highlightStarsUpTo(index + 1));
+    });
+    starGroup.addEventListener('mouseleave', () => {
+      const checked = form.querySelector('input[name="rating"]:checked');
+      highlightStarsUpTo(checked ? Number(checked.value) : 0);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('title').value.trim();
+      const author = document.getElementById('author').value.trim();
+      const ratingEl = form.querySelector('input[name="rating"]:checked');
+      const rating = ratingEl ? Number(ratingEl.value) : 0;
+      const comment = document.getElementById('review').value.trim();
+
+      if (!title) {
+        showStatus('제목을 입력해 주세요.', true);
+        document.getElementById('title').focus();
+        return;
+      }
+      if (!author) {
+        showStatus('저자를 입력해 주세요.', true);
+        document.getElementById('author').focus();
+        return;
+      }
+      if (!rating) {
+        showStatus('별점을 선택해 주세요. (★를 클릭)', true);
+        return;
+      }
+      if (!supabase) {
+        showStatus('Supabase 연결이 되지 않았어요.', true);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '저장 중...';
+
+      try {
+        await saveBook({ title, author, rating, comment });
+        form.reset();
+        highlightStarsUpTo(0);
+        hideErrorBanner();
+        statusMsg.classList.add('hidden');
+        document.getElementById('title').focus();
+        showStatus('책이 기록되었어요!');
+        await fetchBooks();
+      } catch (err) {
+        showErrorBanner(`저장 실패: ${err.message}`);
+        showStatus(`저장 실패: ${err.message}`, true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📖 기록하기';
+      }
+    });
+
+    initSupabase();
+    fetchBooks();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
